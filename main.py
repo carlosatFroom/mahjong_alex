@@ -15,8 +15,8 @@ logger = logging.getLogger(__name__)
 app = FastAPI(title="Mahjong AI Tutor", version="1.0.0")
 
 # Ollama configuration
-OLLAMA_BASE_URL = "http://localhost:11434"
-OLLAMA_MODEL = "minicpm-v:latest"  # Vision-capable model
+OLLAMA_BASE_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "minicpm-v:latest")  # Vision-capable model
 
 # Request timeouts (seconds) for calls to Ollama
 OLLAMA_LIST_TIMEOUT = 5
@@ -167,4 +167,5 @@ async def health_check():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # Loopback by default; set HOST to opt in to wider reach (see README "Network access")
+    uvicorn.run(app, host=os.getenv('HOST', '127.0.0.1'), port=int(os.getenv('PORT', '8000')))
