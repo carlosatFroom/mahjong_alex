@@ -84,7 +84,7 @@ source venv/bin/activate
 python main.py
 ```
 
-The server will start on `http://localhost:8000`
+The server will start on `http://localhost:8000` (see [Network access](#network-access) to change the address).
 
 ### 2. Use the Chat Interface
 
@@ -138,6 +138,31 @@ If you encounter package issues:
 pip install --upgrade pip
 pip install -r requirements.txt --force-reinstall
 ```
+
+## Network access
+
+The app is built to run in the cloud **behind a reverse proxy**. By default it
+binds only to loopback (`127.0.0.1`), so it is never exposed directly to the
+internet or your network.
+
+- **Cloud (default):** keep `HOST=127.0.0.1` and put a reverse proxy such as
+  Caddy or nginx in front of it. The proxy terminates HTTPS on the public
+  hostname and forwards requests to `127.0.0.1:8000`. Ollama also stays on
+  loopback, so neither service is reachable from outside the host.
+- **Local network (opt-in, at home):** set `HOST` to the machine's LAN IP to let
+  other devices on your network reach the app over plain HTTP, for example
+  `HOST=<your-lan-ip> python main.py`. Only do this on a network you trust.
+  Avoid `0.0.0.0`, which listens on every interface.
+
+### Environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `HOST` | `127.0.0.1` | Address the web server binds to |
+| `PORT` | `8000` | Port the web server listens on |
+| `OLLAMA_URL` | `http://localhost:11434` | Base URL of the Ollama server |
+| `OLLAMA_MODEL` | `minicpm-v:latest` | Ollama vision model used for advice |
+| `LOG_LEVEL` | `INFO` | Python logging level |
 
 ## Technical Architecture
 
