@@ -154,8 +154,7 @@ async def chat_with_ai(
         "performance": response.get("performance", {})
     }
 
-@app.get("/api/health")
-async def health_check(response: Response = None):
+async def health_check():
     """Check if Ollama is running and responsive."""
     try:
         models = ollama_client.list_models()
@@ -166,13 +165,19 @@ async def health_check(response: Response = None):
         }
     except Exception as e:
         logger.exception("Health check failed")
-        if response is not None:
-            response.status_code = 503
         return {
             "status": "unhealthy",
             "error": str(e),
             "ollama_url": OLLAMA_BASE_URL
         }
+
+@app.get("/api/health")
+async def api_health(response: Response):
+    """Return the health result with an appropriate HTTP status."""
+    result = await health_check()
+    if result["status"] == "unhealthy":
+        response.status_code = 503
+    return result
 
 if __name__ == "__main__":
     import uvicorn
