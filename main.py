@@ -1,4 +1,4 @@
-from fastapi import FastAPI, File, UploadFile, HTTPException, Form
+from fastapi import FastAPI, File, UploadFile, HTTPException, Form, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 import requests
@@ -8,6 +8,7 @@ import logging
 from typing import Optional
 import os
 import time
+from pathlib import Path
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO").upper())
 logger = logging.getLogger(__name__)
@@ -108,7 +109,13 @@ ollama_client = OllamaClient()
 @app.get("/")
 async def read_root():
     """Serve the main HTML page."""
-    return HTMLResponse(content=open("index.html").read())
+    index_path = Path(__file__).resolve().parent / "index.html"
+    try:
+        content = index_path.read_text()
+    except OSError:
+        logger.exception("Failed to read index.html from %s", index_path)
+        raise HTTPException(status_code=500, detail="Unable to load the application page")
+    return HTMLResponse(content=content)
 
 @app.get("/favicon.ico")
 async def favicon():
@@ -130,7 +137,7 @@ async def chat_with_ai(
     
     if image:
         # Validate image type
-        if not image.content_type.startswith("image/"):
+        if not image.content_type or not image.content_type.startswith("image/"):
             raise HTTPException(status_code=400, detail="File must be an image")
         
         # Read and encode image
@@ -147,7 +154,6 @@ async def chat_with_ai(
         "performance": response.get("performance", {})
     }
 
-@app.get("/api/health")
 async def health_check():
     """Check if Ollama is running and responsive."""
     try:
@@ -164,6 +170,14 @@ async def health_check():
             "error": str(e),
             "ollama_url": OLLAMA_BASE_URL
         }
+
+@app.get("/api/health")
+async def api_health(response: Response):
+    """Return the health result with an appropriate HTTP status."""
+    result = await health_check()
+    if result["status"] == "unhealthy":
+        response.status_code = 503
+    return result
 
 if __name__ == "__main__":
     import uvicorn
