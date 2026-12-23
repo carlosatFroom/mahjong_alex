@@ -97,6 +97,43 @@ The server will start on `http://localhost:8000` (see [Network access](#network-
    - "What's my best winning strategy?"
 5. Get AI-powered strategic advice with explanations
 
+## Deployment
+
+This deployment runs the FastAPI app and Ollama on the same VM. It is
+CPU-only, so vision requests can take tens of seconds per photo.
+
+Start both services in the background:
+
+```bash
+docker compose up -d
+```
+
+Download the vision model into the named Ollama volume:
+
+```bash
+docker compose exec ollama ollama pull minicpm-v:latest
+```
+
+Plan for at least 8 GB of RAM, 2 CPU cores, and enough disk space for the
+roughly 5.5 GB model plus the operating system and Docker images. A VM with
+those resources is commonly around $8–$10 per month, depending on the
+provider and billing region; the model makes the under-$10 target tight.
+
+Put a reverse proxy in front of the app for public access. Have it terminate
+HTTPS and forward requests to the app's published port. Do not publish the
+Ollama service or expose its API directly.
+
+After starting the stack, check the app health endpoint through the local
+published port (set `APP_URL` to the URL you use to reach the app):
+
+```bash
+curl --fail "$APP_URL/api/health"
+```
+
+The response is healthy only when the app can reach Ollama. The Compose
+configuration keeps both services on the same VM and uses the internal
+service URL for their connection.
+
 ### 3. Example Queries
 
 - **Strategic Analysis**: "Analyze my current hand and suggest the best discard"
