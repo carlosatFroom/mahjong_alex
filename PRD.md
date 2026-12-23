@@ -1,199 +1,82 @@
-# Mahjong AI Tutor - Product Requirements Document
+# Mahjong Practice Table - Product Requirements
 
-## Project Overview
+**Project lead:** Carlos
+**Stakeholder:** Alex (Woodlands Mahjong Society, non-profit)
+**Version:** 2.0, December 23, 2026. Replaces version 1.0 (June 30, 2025), a tutor that analyzed photos of a player's tiles.
 
-**Product Name:** Mahjong AI Tutor  
-**Project Lead:** Carlos  
-**Stakeholder:** Alex (Non-profit website owner)  
-**Version:** 1.0  
-**Date:** June 30, 2025
+## Summary
 
-## Executive Summary
+A web page where one person plays full games of American Mahjong against three computer opponents and learns while playing. A coach beside the table gives hints, explains mistakes and answers questions.
 
-A proof-of-concept AI-powered Mahjong tutor that analyzes board states through images and provides strategic guidance to help players improve their skills. The system will be integrated as a chat interface on Alex's non-profit website, utilizing cost-effective self-hosted LLM solutions.
+Detailed behavior lives in the specs:
+- [Practice game](specs/01-mahjong-practice-game/PRODUCT.md)
+- [Completion odds and game review](specs/02-odds-and-postmortem/PRODUCT.md)
 
-## Problem Statement
+## Problem
 
-Mahjong players, particularly beginners and intermediate players, struggle to understand optimal strategies and decision-making during gameplay. Traditional learning methods are limited to static resources or expensive human tutoring, creating a gap for accessible, real-time strategic guidance.
+Learning Mahjong takes table time, and table time takes four people. The photo tutor did not solve this: a learner without a game had to stage one just to have something to photograph.
 
-## Goals & Objectives
+## Goals
 
-### Primary Goals
-- Create an AI tutor that can analyze Mahjong board states from images
-- Provide strategic advice and explanations for move recommendations
-- Integrate seamlessly into Alex's existing website as a chat interface
-- Maintain cost-effectiveness for non-profit operation
+- Let a learner play a complete game alone, at any hour.
+- Teach during play, at the moment a decision matters.
+- Give correct advice: hands, tile counts and odds come from the game engine, never from the LLM.
+- Fit into the Society's website and look like it belongs there.
+- Stay cheap enough for a non-profit.
 
-### Success Metrics
-- Successful image recognition and board state analysis (>90% accuracy)
-- Meaningful strategic advice generation
-- Smooth chat interface integration
-- System operational cost under $50/month
+## Users
 
-## Target Users
+- **Learning Lucy** is new to Mahjong. She knows the tiles but struggles with strategy.
+- **Improving Ian** plays regularly and wants to understand advanced tactics.
 
-### Primary Users
-- **Beginner Mahjong players** who know basic tiles and rules but need strategic guidance
-- **Intermediate players** seeking to improve their decision-making skills
+## What it does today
 
-### User Personas
-- **Learning Lucy**: New to Mahjong, knows tiles but struggles with strategy
-- **Improving Ian**: Plays regularly but wants to understand advanced tactics
+- Full American rules: Charleston, calling, jokers, dead hands, wall games and scoring.
+- Easy and Normal bots, which see only what a player at the table could see.
+- A Hint button that ranks hands by the odds of completing them.
+- Feedback when a better discard was available.
+- A game review at the end: key moments, turn-by-turn list and hindsight.
+- Typed Mahjong questions, answered by an LLM.
+- An original practice card. The NMJL card is copyrighted and is not served without written permission.
 
-## Technical Requirements
+## Next
 
-### Core Features (MVP)
+- Deploy it for the Society, once the Society approves it.
+- Let players switch to the tile style the Society sells. This needs the tile images from Alex.
+- Improve the interface from member feedback.
 
-#### 1. Image Analysis System
-- **Input**: Player uploads photo of their tiles and visible board state
-- **Processing**: LLM with vision capabilities analyzes the image
-- **Output**: Structured understanding of current game state
+## Later ideas
 
-#### 2. Strategic AI Advisor
-- **Analysis**: Evaluate current hand and board situation
-- **Recommendations**: Suggest optimal moves with clear reasoning
-- **Education**: Explain strategic concepts and principles
+- Spoken questions to the coach
+- Structured lessons based on a player's progress
+- Languages other than English
 
-#### 3. Chat Interface
-- **Integration**: Embed chat widget in Alex's website
-- **User Experience**: Conversational interface for image upload and advice
-- **History**: Maintain session context for follow-up questions
+## Requirements
 
-### Technical Architecture
+- **Technology:** Flask, SQLite, and Groq for typed questions. Everything else works without the LLM.
+- **Hosting:** cloud host behind an HTTPS reverse proxy. See [README-deployment.md](README-deployment.md).
+- **Cost:** under $10 a month for hosting and APIs.
+- **Speed:** hints in under 1.5 seconds, typed answers in under 5 seconds.
+- **Capacity:** 10-20 people playing at once.
+- **Uptime:** 95%. Short outages are acceptable.
+- **Privacy:** no login. Games are deleted after they expire (24 hours by default).
 
-#### Backend Infrastructure
-- **LLM Platform**: Ollama (self-hosted on Carlos's server)
-- **Model Requirements**: Vision-capable model (e.g., LLaVA, Bakllava)
-- **API Framework**: FastAPI or Flask for REST endpoints
-- **Image Processing**: PIL/OpenCV for preprocessing
+## Risks
 
-#### Frontend Integration
-- **Chat Widget**: Embeddable JavaScript component
-- **File Upload**: Drag-and-drop image upload functionality
-- **Responsive Design**: Mobile-friendly interface
+- **Wrong advice from the LLM.** The engine supplies the facts, and hints never use the LLM.
+- **LLM cost or outage.** Questions are capped per game, and hints keep working without it.
+- **Copyright.** The practice card is original; the NMJL card stays private.
+- **Single server.** Acceptable for now, since downtime matters little.
 
-#### Hosting & Deployment
-- **Server**: Carlos's personal server infrastructure
-- **Container**: Docker for consistent deployment
-- **Reverse Proxy**: Nginx for web serving
-- **SSL**: Let's Encrypt for secure connections
+## Success
 
-### Technical Assumptions & Validations Needed
+- A learner finishes a game and understands what to do differently next time.
+- Experienced players enjoy a game and rate the advice as sound.
+- The Society approves it and it is deployed.
+- People come back: weekly active players is the main number to watch.
 
-1. **LLM Mahjong Knowledge**: Assumption that modern LLMs understand Mahjong rules and strategy
-   - *Validation Required*: Test selected model's Mahjong knowledge depth
-   
-2. **Vision Capability**: Assumption that vision models can accurately identify Mahjong tiles
-   - *Validation Required*: Test tile recognition accuracy with various lighting/angles
+## Open questions
 
-3. **Performance**: Assumption that self-hosted setup can handle expected load
-   - *Validation Required*: Load testing with image processing
-
-## Feature Specifications
-
-### Phase 1: Proof of Concept (MVP)
-- Basic image upload and analysis
-- Simple move recommendations
-- Text-based chat interface
-- Manual image preprocessing if needed
-
-### Phase 2: Enhancement
-- Improved tile recognition accuracy
-- Advanced strategic explanations
-- Game state tracking across multiple images
-- Better UI/UX for chat integration
-
-### Phase 3: Future Expansion
-- **Voice Interaction**: Add VAD (Voice Activity Detection) for spoken queries
-- **Real-time Analysis**: Live video feed analysis during games
-- **Learning Paths**: Structured tutorials based on player progress
-- **Multi-language Support**: Expand beyond English
-
-## Non-Functional Requirements
-
-### Performance
-- Image analysis response time: <30 seconds
-- Chat response time: <5 seconds for text-only queries
-- Uptime: 95% availability during peak hours
-
-### Security
-- Secure image upload handling
-- No persistent storage of user images
-- HTTPS encryption for all communications
-
-### Scalability
-- Initial support for 10-20 concurrent users
-- Horizontal scaling capability for future growth
-
-### Cost Constraints
-- Monthly operational cost: <$50
-- Leverage existing server infrastructure
-- Minimize third-party service dependencies
-
-## Risk Assessment
-
-### Technical Risks
-- **LLM Accuracy**: Model may provide incorrect Mahjong advice
-  - *Mitigation*: Extensive testing and model fine-tuning if needed
-  
-- **Image Recognition**: Poor tile identification in various conditions
-  - *Mitigation*: Implement image preprocessing and user feedback loop
-
-### Operational Risks
-- **Server Reliability**: Single point of failure on personal server
-  - *Mitigation*: Implement monitoring and backup deployment options
-
-- **Cost Overrun**: Unexpected resource consumption
-  - *Mitigation*: Implement usage monitoring and rate limiting
-
-## Success Criteria
-
-### MVP Success
-- [ ] Successfully analyze uploaded Mahjong board images
-- [ ] Provide relevant strategic advice with explanations
-- [ ] Integrate chat widget into Alex's website
-- [ ] Achieve <$25/month operational cost
-
-### Long-term Success
-- [ ] Positive user feedback on advice quality
-- [ ] Demonstrated player improvement metrics
-- [ ] Stable system operation (>95% uptime)
-- [ ] Successful voice integration (Phase 3)
-
-## Timeline
-
-### Phase 1 (MVP): 4-6 weeks
-- Week 1-2: LLM setup and Mahjong knowledge validation
-- Week 3-4: Image analysis pipeline development
-- Week 5-6: Chat interface and website integration
-
-### Phase 2 (Enhancement): 2-3 weeks
-- UI/UX improvements and advanced features
-
-### Phase 3 (Voice): 3-4 weeks
-- VAD implementation and voice interaction
-
-## Resource Requirements
-
-### Development Resources
-- Carlos: Full-stack development and DevOps
-- Alex: Requirements feedback and website integration testing
-
-### Infrastructure
-- Server capacity for LLM hosting
-- Domain and SSL certificate costs
-- Basic monitoring tools
-
-## Appendix
-
-### Technical Research Items
-1. Evaluate Ollama-compatible vision models for Mahjong tile recognition
-2. Research Mahjong strategy databases for training/validation
-3. Investigate WebRTC for future voice integration
-4. Assess chat widget frameworks for easy website integration
-
-### Open Questions
-1. What specific Mahjong variant should be prioritized? (Riichi, American, etc.)
-2. What is Alex's current website technology stack?
-3. Are there any content filtering requirements for the non-profit context?
-4. What analytics/usage tracking is desired?
+1. What does the Society's website run on, and will it link to the page or embed it?
+2. When can Alex supply the tile images, logo and colors?
+3. How should weekly active players be counted without logins?
