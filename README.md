@@ -61,3 +61,6 @@ venv/bin/python sim.py --games 1000 --difficulty normal   # bot-only games + inv
 | POST | `/api/game/<id>/coach` | `{kind: "hint"}` or `{kind: "question", text}` |
 
 Deployment: see [README-deployment.md](README-deployment.md).
+
+## License
+[MIT](LICENSE)
